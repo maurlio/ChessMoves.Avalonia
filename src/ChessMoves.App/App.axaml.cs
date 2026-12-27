@@ -3,6 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using ChessMoves.App.ViewModels;
 using ChessMoves.App.Views;
+using ChessMoves.Domain.Movement;
 
 namespace ChessMoves.App;
 
@@ -19,7 +20,7 @@ public partial class App : Application
         {
             desktop.MainWindow = new MainWindow
             {
-                DataContext = new MainViewModel(new ChessMoves.Domain.Movement.MoveCalculator()),
+                DataContext = new MainViewModel(new MoveCalculator()),
             };
         }
 
