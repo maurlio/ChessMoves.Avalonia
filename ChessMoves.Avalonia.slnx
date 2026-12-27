@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ChessMoves.App/ChessMoves.App.csproj" />
+    <Project Path="src/ChessMoves.Domain/ChessMoves.Domain.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ChessMoves.Domain.Tests/ChessMoves.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
