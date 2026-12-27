@@ -1,22 +1,77 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:ChessMoves.App.ViewModels"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="ChessMoves.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Icon="/Assets/avalonia-logo.ico"
-        Title="ChessMoves.App">
+        Title="Chess Moves"
+        Width="640" Height="700"
+        MinWidth="400" MinHeight="460">
 
-    <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainViewModel />
-    </Design.DataContext>
+    <Window.Styles>
+        <Style Selector="Button.square">
+            <Setter Property="Width" Value="64" />
+            <Setter Property="Height" Value="64" />
+            <Setter Property="Background" Value="#F0D9B5" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}">
+                        <ContentPresenter Content="{TemplateBinding Content}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.square.dark">
+            <Setter Property="Background" Value="#B58863" />
+        </Style>
+        <Style Selector="Button.square.selected">
+            <Setter Property="Background" Value="#F6F669" />
+        </Style>
+    </Window.Styles>
 
-    <TextBox Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Top"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    Spacing="12"
+                    Margin="0,0,0,16">
+            <ComboBox Width="140"
+                      ItemsSource="{Binding PieceTypes}"
+                      SelectedItem="{Binding SelectedPiece}" />
+            <ComboBox Width="140"
+                      ItemsSource="{Binding PieceColors}"
+                      SelectedItem="{Binding SelectedColor}" />
+        </StackPanel>
 
+        <Viewbox>
+            <ItemsControl ItemsSource="{Binding Squares}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="8" Columns="8" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SquareViewModel">
+                        <Button Classes="square"
+                                Classes.dark="{Binding IsDark}"
+                                Classes.selected="{Binding IsSelected}"
+                                Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectSquareCommand}"
+                                CommandParameter="{Binding}">
+                            <Panel>
+                                <TextBlock Text="{Binding Symbol}"
+                                           FontFamily="DejaVu Sans"
+                                           FontSize="46"
+                                           Foreground="#111111"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                                <Ellipse Width="20" Height="20"
+                                         Fill="#802E7D32"
+                                         IsVisible="{Binding IsHighlighted}" />
+                            </Panel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Viewbox>
+    </DockPanel>
 </Window>
