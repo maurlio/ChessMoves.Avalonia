@@ -13,7 +13,7 @@ public class MainViewModelTests
     {
         Select("b1");
 
-        Assert.Equal("♘", Find("b1").Symbol);
+        Assert.Equal(PieceType.Knight, Find("b1").Piece);
         Assert.Equal(["a3", "c3", "d2"], HighlightedSquares());
     }
 
@@ -23,7 +23,7 @@ public class MainViewModelTests
         Select("b1");
         Select("h8");
 
-        Assert.Empty(Find("b1").Symbol);
+        Assert.Null(Find("b1").Piece);
         Assert.False(Find("b1").IsSelected);
         Assert.Equal(["f7", "g6"], HighlightedSquares());
     }
@@ -35,7 +35,7 @@ public class MainViewModelTests
 
         _viewModel.SelectedPiece = PieceType.Rook;
 
-        Assert.Equal("♖", Find("a1").Symbol);
+        Assert.Equal(PieceType.Rook, Find("a1").Piece);
         Assert.Equal(14, HighlightedSquares().Count);
     }
 

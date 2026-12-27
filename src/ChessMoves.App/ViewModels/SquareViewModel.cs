@@ -1,4 +1,5 @@
 using ChessMoves.Domain.Board;
+using ChessMoves.Domain.Pieces;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace ChessMoves.App.ViewModels;
@@ -6,7 +7,10 @@ namespace ChessMoves.App.ViewModels;
 public partial class SquareViewModel(Square square) : ViewModelBase
 {
     [ObservableProperty]
-    private string _symbol = string.Empty;
+    private PieceType? _piece;
+
+    [ObservableProperty]
+    private bool _isWhitePiece;
 
     [ObservableProperty]
     private bool _isSelected;

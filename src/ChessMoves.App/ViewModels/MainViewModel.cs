@@ -14,6 +14,8 @@ public partial class MainViewModel(IMoveCalculator moveCalculator) : ViewModelBa
     [ObservableProperty]
     private PieceColor _selectedColor = PieceColor.White;
 
+    [ObservableProperty]
+    private string _status = "Click a square to place the piece";
     private SquareViewModel? _origin;
 
     public IReadOnlyList<PieceType> PieceTypes { get; } = Enum.GetValues<PieceType>();
@@ -28,7 +30,7 @@ public partial class MainViewModel(IMoveCalculator moveCalculator) : ViewModelBa
         if (_origin is not null)
         {
             _origin.IsSelected = false;
-            _origin.Symbol = string.Empty;
+            _origin.Piece = null;
         }
 
         _origin = square;
@@ -47,13 +49,18 @@ public partial class MainViewModel(IMoveCalculator moveCalculator) : ViewModelBa
             return;
         }
 
-        _origin.Symbol = PieceSymbols.Get(SelectedPiece, SelectedColor);
+        _origin.Piece = SelectedPiece;
+        _origin.IsWhitePiece = SelectedColor == PieceColor.White;
+
         var targets = moveCalculator.GetTargets(SelectedPiece, SelectedColor, _origin.Square);
 
         foreach (var square in Squares)
         {
             square.IsHighlighted = targets.Contains(square.Square);
         }
+
+        var unit = targets.Count == 1 ? "move" : "moves";
+        Status = $"{SelectedColor} {SelectedPiece} on {_origin.Square} · {targets.Count} {unit}";
     }
 
     private static List<SquareViewModel> CreateSquares()

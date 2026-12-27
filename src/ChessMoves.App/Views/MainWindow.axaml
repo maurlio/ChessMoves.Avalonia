@@ -1,17 +1,36 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:ChessMoves.App.ViewModels"
+        xmlns:views="using:ChessMoves.App.Views"
+        xmlns:pieces="clr-namespace:ChessMoves.Domain.Pieces;assembly=ChessMoves.Domain"
         x:Class="ChessMoves.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="Chess Moves"
-        Width="640" Height="700"
-        MinWidth="400" MinHeight="460">
+        Width="600" Height="720"
+        MinWidth="420" MinHeight="520"
+        RequestedThemeVariant="Light"
+        Background="#F7F8FA">
 
     <Window.Styles>
+        <Style Selector="ListBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#ECEEF1" />
+        </Style>
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="#D5DFEE" />
+        </Style>
+
         <Style Selector="Button.square">
             <Setter Property="Width" Value="64" />
             <Setter Property="Height" Value="64" />
-            <Setter Property="Background" Value="#F0D9B5" />
+            <Setter Property="Background" Value="#ECEEF1" />
             <Setter Property="Template">
                 <ControlTemplate>
                     <Border Background="{TemplateBinding Background}">
@@ -21,57 +40,94 @@
             </Setter>
         </Style>
         <Style Selector="Button.square.dark">
-            <Setter Property="Background" Value="#B58863" />
+            <Setter Property="Background" Value="#C3CAD3" />
         </Style>
         <Style Selector="Button.square.selected">
-            <Setter Property="Background" Value="#F6F669" />
+            <Setter Property="Background" Value="#A9BFE3" />
+        </Style>
+
+        <Style Selector="Path.piece">
+            <Setter Property="Fill" Value="#2F343C" />
+            <Setter Property="Stroke" Value="#2F343C" />
+            <Setter Property="StrokeThickness" Value="3" />
+            <Setter Property="StrokeJoin" Value="Round" />
+        </Style>
+        <Style Selector="Path.piece.white">
+            <Setter Property="Fill" Value="White" />
         </Style>
     </Window.Styles>
 
-    <DockPanel Margin="16">
-        <StackPanel DockPanel.Dock="Top"
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Center"
-                    Spacing="12"
-                    Margin="0,0,0,16">
-            <ComboBox Width="140"
-                      ItemsSource="{Binding PieceTypes}"
-                      SelectedItem="{Binding SelectedPiece}" />
-            <ComboBox Width="140"
-                      ItemsSource="{Binding PieceColors}"
-                      SelectedItem="{Binding SelectedColor}" />
+    <DockPanel Margin="24">
+        <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,20">
+            <ListBox ItemsSource="{Binding PieceTypes}"
+                     SelectedItem="{Binding SelectedPiece}"
+                     SelectionMode="AlwaysSelected">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="4" />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="pieces:PieceType">
+                        <Viewbox Width="32" Height="32" ToolTip.Tip="{Binding}">
+                            <Canvas Width="100" Height="100">
+                                <Path Classes="piece"
+                                      Data="{Binding Converter={x:Static views:PieceIconConverter.Instance}}" />
+                            </Canvas>
+                        </Viewbox>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <ListBox ItemsSource="{Binding PieceColors}"
+                     SelectedItem="{Binding SelectedColor}"
+                     SelectionMode="AlwaysSelected">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="4" />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+            </ListBox>
         </StackPanel>
 
-        <Viewbox>
-            <ItemsControl ItemsSource="{Binding Squares}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <UniformGrid Rows="8" Columns="8" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
+        <TextBlock DockPanel.Dock="Bottom"
+                   Text="{Binding Status}"
+                   Foreground="#6B7280"
+                   HorizontalAlignment="Center"
+                   Margin="0,16,0,0" />
 
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:SquareViewModel">
-                        <Button Classes="square"
-                                Classes.dark="{Binding IsDark}"
-                                Classes.selected="{Binding IsSelected}"
-                                Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectSquareCommand}"
-                                CommandParameter="{Binding}">
-                            <Panel>
-                                <TextBlock Text="{Binding Symbol}"
-                                           FontFamily="DejaVu Sans"
-                                           FontSize="46"
-                                           Foreground="#111111"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center" />
-                                <Ellipse Width="20" Height="20"
-                                         Fill="#802E7D32"
-                                         IsVisible="{Binding IsHighlighted}" />
-                            </Panel>
-                        </Button>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+        <Viewbox>
+            <Border CornerRadius="12" ClipToBounds="True">
+                <ItemsControl ItemsSource="{Binding Squares}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="8" Columns="8" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SquareViewModel">
+                            <Button Classes="square"
+                                    Classes.dark="{Binding IsDark}"
+                                    Classes.selected="{Binding IsSelected}"
+                                    Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectSquareCommand}"
+                                    CommandParameter="{Binding}">
+                                <Panel>
+                                    <Viewbox Width="54" Height="54">
+                                        <Canvas Width="100" Height="100">
+                                            <Path Classes="piece"
+                                                  Classes.white="{Binding IsWhitePiece}"
+                                                  Data="{Binding Piece, Converter={x:Static views:PieceIconConverter.Instance}}" />
+                                        </Canvas>
+                                    </Viewbox>
+                                    <Ellipse Width="18" Height="18"
+                                             Fill="#994A6FA5"
+                                             IsVisible="{Binding IsHighlighted}" />
+                                </Panel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
         </Viewbox>
     </DockPanel>
 </Window>
