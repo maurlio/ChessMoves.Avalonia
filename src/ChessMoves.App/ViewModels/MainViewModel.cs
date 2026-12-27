@@ -1,11 +1,12 @@
 using ChessMoves.Domain.Board;
+using ChessMoves.Domain.Movement;
 using ChessMoves.Domain.Pieces;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace ChessMoves.App.ViewModels;
 
-public partial class MainViewModel : ViewModelBase
+public partial class MainViewModel(IMoveCalculator moveCalculator) : ViewModelBase
 {
     [ObservableProperty]
     private PieceType _selectedPiece = PieceType.Knight;
@@ -41,9 +42,17 @@ public partial class MainViewModel : ViewModelBase
 
     private void UpdateBoard()
     {
-        if (_origin is not null)
+        if (_origin is null)
         {
-            _origin.Symbol = PieceSymbols.Get(SelectedPiece, SelectedColor);
+            return;
+        }
+
+        _origin.Symbol = PieceSymbols.Get(SelectedPiece, SelectedColor);
+        var targets = moveCalculator.GetTargets(SelectedPiece, SelectedColor, _origin.Square);
+
+        foreach (var square in Squares)
+        {
+            square.IsHighlighted = targets.Contains(square.Square);
         }
     }
 

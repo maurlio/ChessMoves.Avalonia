@@ -4,6 +4,7 @@
     <Project Path="src/ChessMoves.Domain/ChessMoves.Domain.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/ChessMoves.App.Tests/ChessMoves.App.Tests.csproj" />
     <Project Path="tests/ChessMoves.Domain.Tests/ChessMoves.Domain.Tests.csproj" />
   </Folder>
 </Solution>
